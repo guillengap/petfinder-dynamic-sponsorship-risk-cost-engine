@@ -67,6 +67,7 @@ flowchart TD
 ```text
 ├── notebooks/
 │   ├── petfinder-dynamic-sponsorship-risk-cost-engine.ipynb  # Kaggle training & batch inference
+|   ├── petfinder-dynamic-spons-risk-cost-engine-infer.ipynb  # Kaggle batch inference with 50 top_images folder
 │   └── generate_sponsorship_feed.ipynb                       # Local inference & bundle builder
 ├── web_widget/
 │   ├── petfinder-widget.js        # Standalone Shadow DOM Web Component
@@ -106,6 +107,6 @@ python3 kiosk_server.py
 ---
 
 ## 🎥 Video Demonstrations
-* **Web Component & PC Demo:** `[Insert YouTube Link Here]`
-* **Raspberry Pi Physical Kiosk & Mobile QR Scan Demo:** `[Insert YouTube Link Here]`
-* **Kaggle Notebook:** `[Insert Public Kaggle Notebook Link Here]`
+* **Web Component & PC Demo:** `https://youtu.be/ZuCRnxCK1AE`
+* **Raspberry Pi Physical Kiosk & Mobile QR Scan Demo:** `https://youtu.be/ZuCRnxCK1AE`
+* **Kaggle Notebook:** `https://www.kaggle.com/code/guillermoperezg/petfinder-my-dynamic-sponsorship-risk-cost-engine/notebook?scriptVersionId=388207807`
