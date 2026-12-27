@@ -65,18 +65,25 @@ flowchart TD
 
 ## 📂 Repository Structure
 ```text
+├── datasets/
+│   ├── petfinder-dynamic-sponsorship-risk-cost-engine/
+|       ├── nlp_pipeline.joblib        #  Stores the fitted TfidfVectorizer and TruncatedSVD models to consistently map new pet descriptions
+|       ├── petfinder_risk_lgbm.txt    #  Lightweight native model file
+│       └── priority_pets_feed.json    # A precomputed JSON cache containing the top 50 high-risk pets, weekly cost breakdowns, and image paths
+├── flowchart/
+│   ├── Flowchart.png  # Visual explanation of how this project works
 ├── notebooks/
 │   ├── petfinder-dynamic-sponsorship-risk-cost-engine.ipynb  # Kaggle training & batch inference
 |   ├── petfinder-dynamic-spons-risk-cost-engine-infer.ipynb  # Kaggle batch inference with 50 top_images folder
 │   └── generate_sponsorship_feed.ipynb                       # Local inference & bundle builder
-├── web_widget/
-│   ├── petfinder-widget.js        # Standalone Shadow DOM Web Component
-│   ├── demo_embed.html            # 2-line integration demo
-│   └── index.html                 # Full web card interface
 ├── rpi_kiosk/
 │   ├── kiosk_server.py            # Offline HTTP + local PNG QR generator
 │   ├── index.html                 # Responsive Kiosk UI (HDMI & 3.5" touch ready)
 │   └── start_kiosk.sh             # Fullscreen kiosk launcher script
+├── web_widget/
+│   ├── petfinder-widget.js        # Standalone Shadow DOM Web Component
+│   ├── demo_embed.html            # 2-line integration demo
+│   └── index.html                 # Full web card interface
 └── priority_pets_feed.json        # Sample precomputed ML output (Top 50 priority pets)
 ```
 
