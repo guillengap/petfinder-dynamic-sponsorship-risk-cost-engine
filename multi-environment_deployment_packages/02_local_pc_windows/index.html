@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PetFinder.my - Dynamic Risk-Based Sponsorship</title>
+  <style>
+    body { font-family: 'Segoe UI', system-ui, sans-serif; background: #eef2f6; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+    .widget-card { background: #fff; border-radius: 18px; box-shadow: 0 12px 30px rgba(0,0,0,0.1); width: 390px; overflow: hidden; border: 1px solid #dce4ec; }
+    .img-container { position: relative; width: 100%; height: 250px; background: #cbd5e1; }
+    .pet-img { width: 100%; height: 100%; object-fit: cover; }
+    .risk-badge { position: absolute; top: 12px; left: 12px; background: rgba(220, 38, 38, 0.92); color: #fff; font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 99px; }
+    .counter-badge { position: absolute; top: 12px; right: 12px; background: rgba(15, 23, 42, 0.75); color: #fff; font-size: 12px; padding: 5px 10px; border-radius: 99px; }
+    .content { padding: 22px; }
+    .pet-title { margin: 0; font-size: 22px; color: #0f172a; }
+    .pet-meta { color: #64748b; font-size: 14px; margin: 4px 0 16px 0; }
+    .cost-box { background: #f0fdf4; border: 1px solid #bbf7d0; padding: 14px; border-radius: 12px; margin-bottom: 16px; }
+    .cost-total { color: #166534; font-size: 20px; font-weight: 800; display: block; }
+    .cost-split { display: flex; justify-content: space-between; font-size: 12px; color: #15803d; margin-top: 6px; padding-top: 6px; border-top: 1px solid #dcfce7; }
+    .btn-primary { width: 100%; background: #2563eb; color: #fff; border: none; padding: 14px; border-radius: 12px; font-size: 16px; font-weight: 600; cursor: pointer; }
+    .btn-primary:hover { background: #1d4ed8; }
+    .nav-row { display: flex; gap: 10px; margin-top: 10px; }
+    .btn-secondary { flex: 1; background: #f1f5f9; color: #334155; border: none; padding: 10px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .btn-secondary:hover { background: #e2e8f0; }
+    #qr-panel { display: none; text-align: center; margin-top: 16px; padding-top: 16px; border-top: 1px dashed #cbd5e1; }
+    #qrcode-img { width: 170px; height: 170px; padding: 8px; background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; }
+  </style>
+</head>
+<body>
+
+<div class="widget-card">
+  <div class="img-container">
+    <img id="pet-photo" class="pet-img" src="" alt="Pet photo">
+    <span class="risk-badge" id="risk-badge">Charging...</span>
+    <span class="counter-badge" id="pet-counter">1 / 50</span>
+  </div>
+
+  <div class="content">
+    <h2 class="pet-title" id="pet-name">Loading data...</h2>
+    <p class="pet-meta" id="pet-details">Connecting to risk engine...</p>
+
+    <div class="cost-box">
+      <span class="cost-total" id="weekly-cost">$0.00 USD / week</span>
+      <div class="cost-split">
+        <span id="food-cost">Food: $0.00</span>
+        <span id="med-cost">Preventive health: $0.00</span>
+      </div>
+    </div>
+
+    <button class="btn-primary" onclick="toggleQR()">Sponsor this week</button>
+
+    <div class="nav-row">
+      <button class="btn-secondary" onclick="prevPet()">← Previous</button>
+      <button class="btn-secondary" onclick="nextPet()">Next priority →</button>
+    </div>
+
+    <div id="qr-panel">
+      <p style="font-size: 13px; color: #475569; margin: 0 0 10px 0;">Scan with your mobile phone to complete the sponsorship:</p>
+      <img id="qrcode-img" src="" alt="Código QR">
+      <p id="qr-url-label" style="font-size: 11px; color: #94a3b8; margin-top: 8px; word-break: break-all;"></p>
+    </div>
+  </div>
+</div>
+
+<script>
+  let pets = [];
+  let idx = 0;
+
+  async function initWidget() {
+    try {
+      const res = await fetch('priority_pets_feed.json');
+      pets = await res.json();
+      if (pets.length > 0) renderPet(0);
+    } catch (err) {
+      document.getElementById('pet-name').innerText = "Error reading JSON";
+    }
+  }
+
+  function renderPet(i) {
+    const p = pets[i];
+    document.getElementById('qr-panel').style.display = 'none';
+    document.getElementById('pet-photo').src = p.image_rel_path;
+    document.getElementById('risk-badge').innerText = `Long-stay risk: ${p.risk_score_pct}%`;
+    document.getElementById('pet-counter').innerText = `${i + 1} / ${pets.length}`;
+    document.getElementById('pet-name').innerText = `${p.name} (${p.species})`;
+    document.getElementById('pet-details').innerText = `Age: ${p.age_months} months • ID: ${p.pet_id}`;
+    document.getElementById('weekly-cost').innerText = `$${p.weekly_cost_usd.toFixed(2)} USD / week`;
+    document.getElementById('food-cost').innerText = `Food: $${p.food_usd.toFixed(2)}`;
+    document.getElementById('med-cost').innerText = `Health: $${p.med_usd.toFixed(2)}`;
+  }
+
+  function nextPet() { idx = (idx + 1) % pets.length; renderPet(idx); }
+  function prevPet() { idx = (idx - 1 + pets.length) % pets.length; renderPet(idx); }
+
+  function toggleQR() {
+    const panel = document.getElementById('qr-panel');
+    const p = pets[idx];
+
+    if (panel.style.display === 'block') {
+      panel.style.display = 'none';
+      return;
+    }
+
+	const baseUrl = "https://petfinder.my";
+	const sponsorLink = baseUrl + "?pet_id=" + p.pet_id + "&amount=" + p.weekly_cost_usd;
+    document.getElementById('qrcode-img').src = `/qr?data=${encodeURIComponent(sponsorLink)}`;
+    document.getElementById('qr-url-label').innerText = sponsorLink;
+    panel.style.display = 'block';
+  }
+
+  initWidget();
+</script>
+</body>
+</html>
