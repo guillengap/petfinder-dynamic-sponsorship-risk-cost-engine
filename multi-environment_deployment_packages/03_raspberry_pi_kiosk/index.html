@@ -1,0 +1,209 @@
+cat << 'EOF' > ~/petfinder_kiosk/index.html
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PetFinder.my - Dynamic Risk-Based Sponsorship</title>
+  <style>
+    * { box-sizing: border-box; user-select: none; }
+    html, body {
+      margin: 0; padding: 0;
+      width: 100vw; height: 100vh;
+      overflow: hidden;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: #0f172a;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .kiosk-container {
+      display: flex;
+      width: 90vw; max-width: 960px;
+      height: 85vh; max-height: 600px;
+      background: #ffffff;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+    }
+    .left-col {
+      position: relative;
+      width: 45%; height: 100%;
+      background: #cbd5e1;
+      flex-shrink: 0;
+    }
+    .pet-img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+    }
+    .risk-badge {
+      position: absolute; top: 16px; left: 16px;
+      background: rgba(220, 38, 38, 0.94);
+      color: #fff; font-size: 16px; font-weight: 800;
+      padding: 8px 14px; border-radius: 10px;
+    }
+    .counter-badge {
+      position: absolute; bottom: 16px; left: 16px;
+      background: rgba(15, 23, 42, 0.8);
+      color: #fff; font-size: 15px; font-weight: 600;
+      padding: 6px 12px; border-radius: 8px;
+    }
+    .right-col {
+      flex: 1;
+      padding: 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .pet-title {
+      margin: 0; font-size: 32px; font-weight: 800;
+      color: #0f172a;
+    }
+    .pet-meta {
+      margin: 8px 0 0 0; font-size: 18px; color: #475569;
+    }
+    .cost-box {
+      background: #f0fdf4; border: 2px solid #86efac;
+      border-radius: 14px; padding: 20px;
+    }
+    .cost-total {
+      display: block; font-size: 30px; font-weight: 800; color: #166534;
+    }
+    .cost-split {
+      display: flex; justify-content: space-between;
+      font-size: 16px; color: #15803d; margin-top: 10px;
+      border-top: 1px solid #bbf7d0; padding-top: 10px;
+    }
+    .btn-primary {
+      width: 100%; height: 64px;
+      background: #2563eb; color: #fff;
+      border: none; border-radius: 14px;
+      font-size: 22px; font-weight: 700; cursor: pointer;
+    }
+    .btn-primary:hover { background: #1d4ed8; }
+    .nav-row { display: flex; gap: 16px; }
+    .btn-nav {
+      flex: 1; height: 56px;
+      background: #e2e8f0; color: #1e293b;
+      border: none; border-radius: 12px;
+      font-size: 18px; font-weight: 700; cursor: pointer;
+    }
+    .btn-nav:hover { background: #cbd5e1; }
+
+    /* Modal QR Superpuesto */
+    #qr-modal {
+      display: none;
+      position: fixed; top: 0; left: 0;
+      width: 100vw; height: 100vh;
+      background: rgba(15, 23, 42, 0.92);
+      color: #fff;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      text-align: center;
+    }
+    #qrcode-img {
+      width: 240px; height: 240px;
+      background: #fff; padding: 12px; border-radius: 14px;
+      margin: 20px 0;
+    }
+    .btn-close {
+      width: 280px; height: 56px;
+      background: #ef4444; color: #fff;
+      border: none; border-radius: 12px;
+      font-size: 18px; font-weight: 700; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+<div class="kiosk-container">
+  <div class="left-col">
+    <img id="pet-photo" class="pet-img" src="" alt="Pet photo">
+    <span class="risk-badge" id="risk-badge">Riesgo: --%</span>
+    <span class="counter-badge" id="pet-counter">1 / 50</span>
+  </div>
+
+  <div class="right-col">
+    <div>
+      <h1 class="pet-title" id="pet-name">Charging...</h1>
+      <p class="pet-meta" id="pet-details">Starting system...</p>
+    </div>
+
+    <div class="cost-box">
+      <span class="cost-total" id="weekly-cost">$0.00 USD / week</span>
+      <div class="cost-split">
+        <span id="food-cost">Food: $0.00</span>
+        <span id="med-cost">Health: $0.00</span>
+      </div>
+    </div>
+
+    <button class="btn-primary" onclick="openQR()">Sponsor this week</button>
+
+    <div class="nav-row">
+      <button class="btn-nav" onclick="prevPet()">◀ Previous</button>
+      <button class="btn-nav" onclick="nextPet()">Next priority ▶</button>
+    </div>
+  </div>
+</div>
+
+<!-- Ventana Modal QR -->
+<div id="qr-modal">
+  <div id="qr-title" style="font-size: 24px; font-weight: 700;">Scan wth your phone</div>
+  <img id="qrcode-img" src="" alt="Sponsorship code QR">
+  <button class="btn-close" onclick="closeQR()">✕ Close and return</button>
+</div>
+
+<script>
+  let pets = [];
+  let idx = 0;
+  let qrTimer = null;
+
+  async function initKiosk() {
+    try {
+      const res = await fetch('priority_pets_feed.json');
+      pets = await res.json();
+      if (pets.length > 0) renderPet(0);
+    } catch (e) {
+      document.getElementById('pet-name').innerText = "Error reading JSON";
+    }
+  }
+
+  function renderPet(i) {
+    const p = pets[i];
+    document.getElementById('pet-photo').src = p.image_rel_path;
+    document.getElementById('risk-badge').innerText = `Long-stay risk: ${p.risk_score_pct}%`;
+    document.getElementById('pet-counter').innerText = `${i + 1} / ${pets.length}`;
+    document.getElementById('pet-name').innerText = `${p.name} (${p.species})`;
+    document.getElementById('pet-details').innerText = `${p.age_months} months • ID: ${p.pet_id}`;
+    document.getElementById('weekly-cost').innerText = `$${p.weekly_cost_usd.toFixed(2)} USD / week`;
+    document.getElementById('food-cost').innerText = `Food: $${p.food_usd.toFixed(2)}`;
+    document.getElementById('med-cost').innerText = `Health: $${p.med_usd.toFixed(2)}`;
+  }
+
+  function nextPet() { idx = (idx + 1) % pets.length; renderPet(idx); }
+  function prevPet() { idx = (idx - 1 + pets.length) % pets.length; renderPet(idx); }
+
+  function openQR() {
+    const p = pets[idx];
+    
+    const url = "https://petfinder.my";
+	  const sponsorLink = url + "?pet_id=" + p.pet_id + "&amount=" + p.weekly_cost_usd;
+    
+    document.getElementById('qrcode-img').src = `/qr?data=${encodeURIComponent(url)}`;
+    document.getElementById('qr-title').innerText = `Sponsor ${p.name} ($${p.weekly_cost_usd.toFixed(2)} USD)`;
+    document.getElementById('qr-modal').style.display = 'flex';
+
+    clearTimeout(qrTimer);
+    qrTimer = setTimeout(closeQR, 45000);
+  }
+
+  function closeQR() {
+    clearTimeout(qrTimer);
+    document.getElementById('qr-modal').style.display = 'none';
+  }
+
+  initKiosk();
+</script>
+</body>
+</html>
+EOF
