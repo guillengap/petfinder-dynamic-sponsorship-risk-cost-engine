@@ -67,11 +67,15 @@ flowchart TD
 ```text
 ├── datasets/
 │   ├── petfinder-dynamic-sponsorship-risk-cost-engine/
-|       ├── nlp_pipeline.joblib        #  Stores the fitted TfidfVectorizer and TruncatedSVD models to consistently map new pet descriptions
-|       ├── petfinder_risk_lgbm.txt    #  Lightweight native model file
+|       ├── nlp_pipeline.joblib        # Stores the fitted TfidfVectorizer and TruncatedSVD models to consistently map new pet descriptions
+|       ├── petfinder_risk_lgbm.txt    # Lightweight native model file
 │       └── priority_pets_feed.json    # A precomputed JSON cache containing the top 50 high-risk pets, weekly cost breakdowns, and image paths
 ├── flowchart/
 │   ├── Flowchart.png  # Visual explanation of how this project works
+├── multi-environment_deployment_packages/
+│   ├── 01_github_pages_live    # Static web app deployed live via GitHub Pages
+|   ├── 02_local_pc_windows     # Local Anaconda/Jupyter  server & inference scripts
+│   └── 03_raspberry_pi_kiosk   # Offline-first edge kiosk bundle (< 15 MB) with startup scripts
 ├── notebooks/
 │   ├── petfinder-dynamic-sponsorship-risk-cost-engine.ipynb  # Kaggle training & batch inference
 |   ├── petfinder-dynamic-spons-risk-cost-engine-infer.ipynb  # Kaggle batch inference with 50 top_images folder
