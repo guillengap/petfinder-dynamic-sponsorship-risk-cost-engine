@@ -75,7 +75,7 @@ flowchart TD
 ├── notebooks/
 │   ├── petfinder-dynamic-sponsorship-risk-cost-engine.ipynb  # Kaggle training & batch inference
 |   ├── petfinder-dynamic-spons-risk-cost-engine-infer.ipynb  # Kaggle batch inference with 50 top_images folder
-│   └── generate_sponsorship_feed.ipynb                       # Local inference & bundle builder (Anaconda Navigator - Jupyter)
+│   └── generate_sponsorship_feed.ipynb                       # Local inference & bundle builder (Via Anaconda/Jupyter)
 ├── rpi_kiosk/
 │   ├── kiosk_server.py            # Offline HTTP + local PNG QR generator
 │   ├── index.html                 # Responsive Kiosk UI (HDMI)
