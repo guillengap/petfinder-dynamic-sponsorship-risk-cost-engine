@@ -78,7 +78,7 @@ flowchart TD
 │   └── generate_sponsorship_feed.ipynb                       # Local inference & bundle builder (Anaconda Navigator - Jupyter)
 ├── rpi_kiosk/
 │   ├── kiosk_server.py            # Offline HTTP + local PNG QR generator
-│   ├── index.html                 # Responsive Kiosk UI (HDMI & 3.5" touch ready)
+│   ├── index.html                 # Responsive Kiosk UI (HDMI)
 │   └── start_kiosk.sh             # Fullscreen kiosk launcher script
 ├── web_widget/
 │   ├── petfinder-widget.js        # Standalone Shadow DOM Web Component
